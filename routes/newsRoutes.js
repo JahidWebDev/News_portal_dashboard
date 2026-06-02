@@ -5,27 +5,24 @@ const middlewares = require("../middlewares/middlewares");
 const newsControllers = require("../controllers/newsControllers");
 const upload = require("../middlewares/upload");
 
-// ================= ADD NEWS =================
-router.post(
-  "/add",
+// ================= CATEGORY ROUTE (🔥 MUST BE TOP) =================
+router.get("/category", newsControllers.getNewsByCategory);
+
+// ================= DASHBOARD =================
+router.get(
+  "/dashboard/news",
   middlewares.auth,
-  upload.single("image"),
-  newsControllers.add_news
+  newsControllers.get_dashboard_news
 );
-// ================= UPDATE NEWS =================
-router.put(
-  "/:id",
+
+router.get(
+  "/dashboard/news/:id",
   middlewares.auth,
-  upload.single("image"),
-  newsControllers.update_news
+  newsControllers.get_dashboard_single_news
 );
 
 // ================= IMAGES =================
-router.get(
-  "/images",
-  middlewares.auth,
-  newsControllers.get_images
-);
+router.get("/images", middlewares.auth, newsControllers.get_images);
 
 router.post(
   "/images/add",
@@ -34,27 +31,34 @@ router.post(
   newsControllers.add_images
 );
 
-// ================= DASHBOARD NEWS =================
-router.get(
-  "/dashboard/news",
+// ================= NEWS CRUD =================
+router.post(
+  "/add",
   middlewares.auth,
-  newsControllers.get_dashboard_news
+  upload.single("image"),
+  newsControllers.add_news
 );
 
-// ================= SINGLE NEWS =================
-router.get(
-  "/dashboard/news/:id",
-  middlewares.auth,
-  newsControllers.get_dashboard_single_news
-);
-
-router.put('/status-update/:id', middlewares.auth, newsControllers.update_news_status)
 router.get("/", newsControllers.get_all_news);
 
-// ================= DELETE NEWS =================
+// ⚠️ IMPORTANT: dynamic routes MUST be at bottom
+router.put(
+  "/:id",
+  middlewares.auth,
+  upload.single("image"),
+  newsControllers.update_news
+);
+
 router.delete(
   "/:id",
   middlewares.auth,
   newsControllers.delete_news
 );
+
+router.put(
+  "/status-update/:id",
+  middlewares.auth,
+  newsControllers.update_news_status
+);
+router.get("/slug/:slug", newsControllers.get_news_by_slug);
 module.exports = router;

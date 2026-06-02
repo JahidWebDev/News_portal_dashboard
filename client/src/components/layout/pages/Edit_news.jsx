@@ -34,7 +34,7 @@ const Edit_news = () => {
           headers: {
             Authorization: `Bearer ${store?.token}`,
           },
-        }
+        },
       );
 
       const news = data?.news;
@@ -45,7 +45,6 @@ const Edit_news = () => {
       setCategory(news.category || "");
       setDescription(news.description || "");
       setImg(news.image || "");
-
     } catch (error) {
       console.log(error.response?.data || error.message);
       toast.error("Failed to fetch news");
@@ -57,14 +56,11 @@ const Edit_news = () => {
   // ======================
   const get_images = async () => {
     try {
-      const { data } = await axios.get(
-        `${base_url}/api/news/images`,
-        {
-          headers: {
-            Authorization: `Bearer ${store?.token}`,
-          },
-        }
-      );
+      const { data } = await axios.get(`${base_url}/api/news/images`, {
+        headers: {
+          Authorization: `Bearer ${store?.token}`,
+        },
+      });
 
       setImages(data?.images || []);
     } catch (error) {
@@ -103,63 +99,50 @@ const Edit_news = () => {
   // UPDATE NEWS
   // ======================
   const added = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (!store?.token) {
-    toast.error("Unauthorized user");
-    return;
-  }
-
-  setLoader(true);
-
-  try {
-    const formData = new FormData();
-
-    formData.append("title", title);
-    formData.append("description", description);
-    formData.append("category", category);
-
-    if (imageFile) {
-      formData.append("image", imageFile);
+    if (!store?.token) {
+      toast.error("Unauthorized user");
+      return;
     }
 
-    const { data } = await axios.put(
-      `${base_url}/api/news/${id}`,
-      formData,
-      {
+    setLoader(true);
+
+    try {
+      const formData = new FormData();
+
+      formData.append("title", title);
+      formData.append("description", description);
+      formData.append("category", category);
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+
+      const { data } = await axios.put(`${base_url}/api/news/${id}`, formData, {
         headers: {
           Authorization: `Bearer ${store.token}`,
           "Content-Type": "multipart/form-data",
         },
-      }
-    );
+      });
 
-    console.log("UPDATE RESPONSE:", data);
+      console.log("UPDATE RESPONSE:", data);
 
-    toast.success(data?.message || "News updated successfully");
+      toast.success(data?.message || "News updated successfully");
+    } catch (error) {
+      console.log("UPDATE ERROR:", error?.response?.data || error.message);
 
-  } catch (error) {
-    console.log("UPDATE ERROR:", error?.response?.data || error.message);
-
-    toast.error(
-      error?.response?.data?.message ||
-      "Update failed"
-    );
-
-  } finally {
-    setLoader(false);
-  }
-};
+      toast.error(error?.response?.data?.message || "Update failed");
+    } finally {
+      setLoader(false);
+    }
+  };
 
   return (
     <div className="p-5 bg-gray-50 rounded-xl">
-
       {/* HEADER */}
       <div className="flex items-center justify-between mb-5 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
-
-        <h2 className="text-lg font-semibold text-gray-700">
-          Edit News
-        </h2>
+        <h2 className="text-lg font-semibold text-gray-700">Edit News</h2>
 
         <Link
           to="/dashboard/news"
@@ -171,9 +154,7 @@ const Edit_news = () => {
 
       {/* FORM */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-
         <form onSubmit={added}>
-
           {/* TITLE */}
           <div className="mb-5">
             <label className="text-sm text-gray-600">Title</label>
@@ -196,16 +177,17 @@ const Edit_news = () => {
               required
             >
               <option value="">Select Category</option>
-             <option value="sports">খেলা</option>
-<option value="politics">রাজনীতি</option>
-<option value="tech">প্রযুক্তি</option>
-<option value="international">আন্তর্জাতিক</option>
-<option value="national">জাতীয়</option>
-<option value="country">দেশজুড়ে</option>
-<option value="capital">রাজধানী</option>
-<option value="economy">অর্থনীতি</option>
-<option value="entertainment">বিনোদন</option>
-<option value="lifestyle">লাইফস্টাইল</option>
+              <option value="sports">খেলা</option>
+              <option value="politics">রাজনীতি</option>
+              <option value="tech">প্রযুক্তি</option>
+              <option value="international">আন্তর্জাতিক</option>
+              <option value="national">জাতীয়</option>
+              <option value="country">দেশজুড়ে</option>
+              <option value="capital">রাজধানী</option>
+              <option value="economy">অর্থনীতি</option>
+              <option value="entertainment">বিনোদন</option>
+              <option value="lifestyle">লাইফস্টাইল</option>
+              <option value="Pressclub">প্রেসক্লাব</option>
             </select>
           </div>
 
@@ -214,7 +196,6 @@ const Edit_news = () => {
             <label className="text-sm text-gray-600">Image</label>
 
             <label className="mt-2 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-xl h-52 cursor-pointer">
-
               {img ? (
                 <img
                   src={img}
@@ -228,11 +209,7 @@ const Edit_news = () => {
                 </div>
               )}
 
-              <input
-                type="file"
-                className="hidden"
-                onChange={imageHandle}
-              />
+              <input type="file" className="hidden" onChange={imageHandle} />
             </label>
           </div>
 
@@ -261,14 +238,11 @@ const Edit_news = () => {
           >
             {loader ? "Loading..." : "Update News"}
           </button>
-
         </form>
       </div>
 
       {/* GALLERY */}
-      {show && (
-        <Gallery setShow={setShow} images={images} />
-      )}
+      {show && <Gallery setShow={setShow} images={images} />}
     </div>
   );
 };

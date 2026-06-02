@@ -8,7 +8,7 @@ import { MdLogout } from "react-icons/md";
 import { IoPersonAdd } from "react-icons/io5";
 import { FaPlus } from "react-icons/fa";
 import storeContext from "../../context/storeContext";
-import logotwo from "../../assets/images/Sobdopoth.png";
+import logotwo from "../../assets/images/Sobdopoth-News.png";
 
 const Sidebar = () => {
   const { store, dispatch } = useContext(storeContext);
@@ -33,7 +33,7 @@ const Sidebar = () => {
             <img
               src={logotwo}
               alt="logo"
-              className="w-46 object-contain shadow-lg  rounded-lg border border-black/10"
+              className="w-30 object-contain    "
             />
           </Link>
         </div>

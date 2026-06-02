@@ -2,7 +2,7 @@
 import React, { useState, useContext } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import storeContext from "../../../context/storeContext";
 import { base_url } from "../../../config/config";
 import logo from "../../../assets/images/Sobdopoth.png";
@@ -74,25 +74,36 @@ const Login = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-gradient-to-br from-gray-100 to-gray-300 flex items-center justify-center px-4">
+    <div className="w-full min-h-screen flex items-center justify-center px-4 py-10">
 
-      <div className="w-full max-w-lg bg-white shadow-2xl rounded-2xl p-10 border-t-4 border-red-600">
+      <div className="w-full max-w-2xl bg-white/95 backdrop-blur-md shadow-[0_20px_60px_rgba(0,0,0,0.35)] rounded-[30px] p-8 md:p-14 border border-white/20">
 
         {/* Logo */}
-        <div className="flex justify-center mb-10 px-5">
-          <img
-            src={logo}
-            alt="logo"
-            className="w-64 object-contain shadow-lg rounded-lg border border-black/10"
-          />
+        <div className="flex justify-center mb-10">
+          <div className="bg-white rounded-2xl p-4 shadow-xl border border-gray-200">
+            <img
+              src={logo}
+              alt="logo"
+              className="w-44 md:w-52 object-contain"
+            />
+          </div>
         </div>
 
-        <form onSubmit={submit} className="space-y-6">
+        {/* Heading */}
+        <div className="text-center mb-10">
+      
+
+          <p className="text-gray-500 mt-3 text-lg">
+            Login to access your dashboard
+          </p>
+        </div>
+
+        <form onSubmit={submit} className="space-y-7">
 
           {/* Email */}
           <div>
-            <label className="block text-[18px] font-semibold text-gray-700 mb-2">
-              Email
+            <label className="block text-lg font-semibold text-gray-700 mb-3">
+              Email Address
             </label>
 
             <input
@@ -102,13 +113,13 @@ const Login = () => {
               required
               type="email"
               placeholder="Enter your email"
-              className="w-full px-5 py-3 text-lg text-gray-800 placeholder-gray-400 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-red-500 focus:ring-2 focus:ring-red-200 transition"
+              className="w-full h-[65px] px-6 text-lg text-gray-800 placeholder-gray-400 bg-gray-100 border-2 border-transparent rounded-2xl outline-none focus:border-red-500 focus:bg-white transition-all duration-300"
             />
           </div>
 
           {/* Password */}
           <div>
-            <label className="block text-[18px] font-semibold text-gray-700 mb-2">
+            <label className="block text-lg font-semibold text-gray-700 mb-3">
               Password
             </label>
 
@@ -119,7 +130,7 @@ const Login = () => {
               required
               type="password"
               placeholder="Enter your password"
-              className="w-full px-5 py-3 text-lg text-gray-800 placeholder-gray-400 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:border-red-500 focus:ring-2 focus:ring-red-200 transition"
+              className="w-full h-[65px] px-6 text-lg text-gray-800 placeholder-gray-400 bg-gray-100 border-2 border-transparent rounded-2xl outline-none focus:border-red-500 focus:bg-white transition-all duration-300"
             />
           </div>
 
@@ -127,9 +138,9 @@ const Login = () => {
           <button
             disabled={loader}
             type="submit"
-            className="w-full bg-gradient-to-r from-red-600 to-black text-white py-4 text-xl font-semibold rounded-xl hover:scale-[1.02] active:scale-95 transition duration-200 shadow-lg"
+            className="w-full h-[65px] bg-black text-white text-xl font-bold rounded-2xl hover:scale-[1.02] active:scale-95 transition-all duration-300"
           >
-            {loader ? "Loading..." : "Login"}
+            {loader ? "Loading..." : "Login Now"}
           </button>
 
         </form>
