@@ -61,4 +61,23 @@ router.put(
   newsControllers.update_news_status
 );
 router.get("/slug/:slug", newsControllers.get_news_by_slug);
+router.get("/:id", newsControllers.getNewsById);
+router.get("/search", async (req, res) => {
+  try {
+    const q = req.query.q || "";
+
+    const news = await News.find({
+      title: {
+        $regex: q,
+        $options: "i",
+      },
+    })
+      .select("title slug")
+      .limit(10);
+
+    res.json({ news });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 module.exports = router;

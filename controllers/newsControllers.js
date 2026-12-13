@@ -474,6 +474,35 @@ class newsController {
     });
   }
 }
+
+async getNewsById(req, res) {
+  try {
+    console.log("ID FROM PARAMS:", req.params.id);
+
+    const news = await newsModel.findById(req.params.id);
+
+    console.log("FOUND NEWS:", news);
+
+    if (!news) {
+      return res.status(404).json({
+        success: false,
+        message: "News not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      news,
+    });
+  } catch (error) {
+    console.log("ERROR:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+}
 }
 
 module.exports = new newsController();
