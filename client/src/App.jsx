@@ -1,6 +1,8 @@
 import "./App.css";
+import { useContext } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
+import storeContext from "./context/storeContext";
 import MainLayout from "./components/layout/MainLayout";
 import AdminIndex from "./components/layout/pages/AdminIndex";
 import Login from "./components/layout/pages/Login";
@@ -16,33 +18,28 @@ import Profile from "./components/layout/pages/Profile";
 import CreateNews from "./components/layout/pages/CreateNews";
 import Edit_news from "./components/layout/pages/Edit_news";
 import WriterIndex from "./components/layout/pages/WriterIndex";
-
+import AddAd from "./components/layout/pages/AddAd";
 
 function App() {
-  const user = {
-    role: "writer",
-  };
+  const { store } = useContext(storeContext);
 
   return (
     <BrowserRouter>
       <Routes>
-
         {/* Public Route */}
         <Route path="/login" element={<Login />} />
 
         {/* Protected Routes */}
         <Route element={<ProtectDashboard />}>
           <Route path="/dashboard" element={<MainLayout />}>
-
             {/* Role Based Redirect */}
             <Route
               index
               element={
-                user.role === "admin" ? (
-                  <Navigate to="admin" replace />
-                ) : (
-                  <Navigate to="writer" replace />
-                )
+                <Navigate
+                  to={store.user?.role === "admin" ? "admin" : "writer"}
+                  replace
+                />
               }
             />
 
@@ -56,20 +53,15 @@ function App() {
               <Route path="admin" element={<AdminIndex />} />
               <Route path="writer/add" element={<AddWriter />} />
               <Route path="writers" element={<Writers />} />
+              <Route path="add-ad" element={<AddAd />} />
             </Route>
 
             {/* Writer Routes */}
             <Route element={<ProtectRole role="writer" />}>
               <Route path="writer" element={<WriterIndex />} />
               <Route path="news/create" element={<CreateNews />} />
-
-              {/* Edit News Route */}
-              <Route
-                path="news/edit/:id"
-                element={<Edit_news />}
-              />
+              <Route path="news/edit/:id" element={<Edit_news />} />
             </Route>
-
           </Route>
         </Route>
 
@@ -78,7 +70,6 @@ function App() {
 
         {/* 404 */}
         <Route path="*" element={<Navigate to="/login" replace />} />
-
       </Routes>
     </BrowserRouter>
   );

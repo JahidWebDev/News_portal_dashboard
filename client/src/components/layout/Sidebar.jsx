@@ -2,11 +2,10 @@ import React, { useContext } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AiFillDashboard } from "react-icons/ai";
 import { FiUsers } from "react-icons/fi";
-import { FaRegNewspaper } from "react-icons/fa";
+import { FaRegNewspaper, FaPlus } from "react-icons/fa";
 import { ImProfile } from "react-icons/im";
-import { MdLogout } from "react-icons/md";
+import { MdLogout, MdCampaign } from "react-icons/md";
 import { IoPersonAdd } from "react-icons/io5";
-import { FaPlus } from "react-icons/fa";
 import storeContext from "../../context/storeContext";
 import logotwo from "../../assets/images/Sobdopoth-News.png";
 
@@ -21,131 +20,51 @@ const Sidebar = () => {
     navigate("/login");
   };
 
+  const menuClass = (path) =>
+    `${
+      pathname === path
+        ? "bg-black text-white shadow-md"
+        : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
+    } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`;
+
+  const menu = [
+    ...(store.user?.role === "admin"
+      ? [
+          { to: "/dashboard/admin", label: "Dashboard", Icon: AiFillDashboard },
+          { to: "/dashboard/writer/add", label: "Add Writer", Icon: IoPersonAdd },
+          { to: "/dashboard/writers", label: "Writers", Icon: FiUsers },
+          { to: "/dashboard/add-ad", label: "Add Advertisement", Icon: MdCampaign },
+        ]
+      : [
+          { to: "/dashboard/writer", label: "Dashboard", Icon: AiFillDashboard },
+          { to: "/dashboard/news/create", label: "Add News", Icon: FaPlus },
+        ]),
+    { to: "/dashboard/news", label: "News", Icon: FaRegNewspaper },
+    { to: "/dashboard/profile", label: "Profile", Icon: ImProfile },
+  ];
+
   return (
     <div className="w-[250px] h-screen fixed left-0 top-0 bg-white/70  backdrop-blur-lg shadow-lg flex flex-col justify-between border-r border-white/10">
-
       {/* Top Section */}
       <div>
-
         {/* Logo */}
         <div className="h-[70px] pt-20 flex justify-center items-center">
           <Link to="/">
-            <img
-              src={logotwo}
-              alt="logo"
-              className="w-30 object-contain    "
-            />
+            <img src={logotwo} alt="logo" className="w-30 object-contain" />
           </Link>
         </div>
 
         {/* Menu */}
         <ul className="px-3 pt-20 flex flex-col gap-y-2 font-medium mt-4">
-
-  {store.user?.role === "admin" ? (
-    <>
-      <li>
-        <Link
-          to="/dashboard/admin"
-          className={`${
-            pathname === "/dashboard/admin"
-              ? "bg-black text-white shadow-md"
-              : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
-          } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`}
-        >
-          <AiFillDashboard className="text-xl" />
-          <span>Dashboard</span>
-        </Link>
-      </li>
-
-      <li>
-        <Link
-          to="/dashboard/writer/add"
-          className={`${
-            pathname === "/dashboard/writer/add"
-              ? "bg-black text-white shadow-md"
-              : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
-          } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`}
-        >
-          <IoPersonAdd className="text-xl" />
-          <span>Add Writer</span>
-        </Link>
-      </li>
-
-      <li>
-        <Link
-          to="/dashboard/writers"
-          className={`${
-            pathname === "/dashboard/writers"
-              ? "bg-black text-white shadow-md"
-              : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
-          } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`}
-        >
-          <FiUsers className="text-xl" />
-          <span>Writers</span>
-        </Link>
-      </li>
-    </>
-  ) : (
-    <>
-      <li>
-        <Link
-          to="/dashboard/writer"
-          className={`${
-            pathname === "/dashboard/writer"
-              ? "bg-black text-white shadow-md"
-              : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
-          } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`}
-        >
-          <AiFillDashboard className="text-xl" />
-          <span>Dashboard</span>
-        </Link>
-      </li>
-
-      <li>
-        <Link
-          to="/dashboard/news/create"
-          className={`${
-            pathname === "/dashboard/news/create"
-              ? "bg-black text-white shadow-md"
-              : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
-          } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`}
-        >
-          <FaPlus className="text-xl" />
-          <span>Add News</span>
-        </Link>
-      </li>
-    </>
-  )}
-
-  <li>
-    <Link
-      to="/dashboard/news"
-      className={`${
-        pathname === "/dashboard/news"
-          ? "bg-black text-white shadow-md"
-          : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
-      } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`}
-    >
-      <FaRegNewspaper className="text-xl" />
-      <span>News</span>
-    </Link>
-  </li>
-
-  <li>
-    <Link
-      to="/dashboard/profile"
-      className={`${
-        pathname === "/dashboard/profile"
-          ? "bg-black text-white shadow-md"
-          : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
-      } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`}
-    >
-      <ImProfile className="text-xl" />
-      <span>Profile</span>
-    </Link>
-  </li>
-
-</ul>
+          {menu.map(({ to, label, Icon }) => (
+            <li key={to}>
+              <Link to={to} className={menuClass(to)}>
+                <Icon className="text-xl" />
+                <span>{label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Logout */}
