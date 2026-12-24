@@ -7,7 +7,10 @@ import { ImProfile } from "react-icons/im";
 import { MdLogout, MdCampaign } from "react-icons/md";
 import { IoPersonAdd } from "react-icons/io5";
 import storeContext from "../../context/storeContext";
-import logotwo from "../../assets/images/Sobdopoth-News.png";
+import logotwo from "../../assets/images/InfomailLogo.png";
+
+const itemClass =
+  "w-full h-11 px-4 rounded-lg flex items-center gap-3 text-[15px] font-medium transition-colors duration-200";
 
 const Sidebar = () => {
   const { store, dispatch } = useContext(storeContext);
@@ -16,19 +19,22 @@ const Sidebar = () => {
 
   const logout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
     dispatch({ type: "LOGOUT" });
     navigate("/login");
   };
 
   const menuClass = (path) =>
-    `${
+    `${itemClass} ${
       pathname === path
         ? "bg-black text-white shadow-md"
-        : "bg-white text-gray-700 hover:bg-black hover:text-white hover:shadow-md"
-    } px-3 py-2 w-full rounded-md flex gap-x-3 items-center transition-all duration-200`;
+        : "text-gray-700 hover:bg-gray-100 hover:text-black"
+    }`;
+
+  const isAdmin = store.user?.role?.toLowerCase() === "admin";
 
   const menu = [
-    ...(store.user?.role === "admin"
+    ...(isAdmin
       ? [
           { to: "/dashboard/admin", label: "Dashboard", Icon: AiFillDashboard },
           { to: "/dashboard/writer/add", label: "Add Writer", Icon: IoPersonAdd },
@@ -44,40 +50,40 @@ const Sidebar = () => {
   ];
 
   return (
-    <div className="w-[250px] h-screen fixed left-0 top-0 bg-white/70  backdrop-blur-lg shadow-lg flex flex-col justify-between border-r border-white/10">
-      {/* Top Section */}
-      <div>
-        {/* Logo */}
-        <div className="h-[70px] pt-20 flex justify-center items-center">
-          <Link to="/">
-            <img src={logotwo} alt="logo" className="w-30 object-contain" />
-          </Link>
-        </div>
+    <aside className="w-[250px] h-screen fixed left-0 top-0 flex flex-col bg-white border-r border-gray-200 shadow-sm">
+      {/* Logo */}
+      <div className="h-28 shrink-0 flex items-center justify-center px-5 border-b border-gray-200">
+        <Link to="/" className="flex items-center justify-center">
+          <img src={logotwo} alt="logo" className="w-48 max-h-20 object-contain" />
+        </Link>
+      </div>
 
-        {/* Menu */}
-        <ul className="px-3 pt-20 flex flex-col gap-y-2 font-medium mt-4">
+      {/* Menu */}
+      <nav className="flex-1 overflow-y-auto px-3 py-5">
+        <ul className="flex flex-col gap-1.5">
           {menu.map(({ to, label, Icon }) => (
             <li key={to}>
               <Link to={to} className={menuClass(to)}>
-                <Icon className="text-xl" />
-                <span>{label}</span>
+                <Icon className="w-5 h-5 shrink-0" />
+                <span className="truncate">{label}</span>
               </Link>
             </li>
           ))}
         </ul>
-      </div>
+      </nav>
 
       {/* Logout */}
-      <div className="p-3">
-        <div
+      <div className="shrink-0 p-3 border-t border-gray-200">
+        <button
+          type="button"
           onClick={logout}
-          className="px-3 py-2 w-full rounded-md flex gap-x-3 items-center cursor-pointer text-gray-700 transition-all duration-200 hover:bg-red-600 hover:text-white"
+          className={`${itemClass} text-gray-700 hover:bg-red-600 hover:text-white`}
         >
-          <MdLogout className="text-xl" />
+          <MdLogout className="w-5 h-5 shrink-0" />
           <span>Logout</span>
-        </div>
+        </button>
       </div>
-    </div>
+    </aside>
   );
 };
 
