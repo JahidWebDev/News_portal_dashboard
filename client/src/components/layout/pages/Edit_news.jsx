@@ -177,17 +177,28 @@ const Edit_news = () => {
               required
             >
               <option value="">Select Category</option>
-              <option value="sports">খেলা</option>
-              <option value="politics">রাজনীতি</option>
-              <option value="tech">প্রযুক্তি</option>
-              <option value="international">আন্তর্জাতিক</option>
-              <option value="national">জাতীয়</option>
-              <option value="country">দেশজুড়ে</option>
-              <option value="capital">রাজধানী</option>
-              <option value="economy">অর্থনীতি</option>
-              <option value="entertainment">বিনোদন</option>
-              <option value="lifestyle">লাইফস্টাইল</option>
-              <option value="Pressclub">প্রেসক্লাব</option>
+           <option value="sports">খেলা</option>
+<option value="politics">রাজনীতি</option>
+<option value="tech">প্রযুক্তি</option>
+<option value="international">আন্তর্জাতিক</option>
+<option value="national">জাতীয়</option>
+<option value="country">দেশজুড়ে</option>
+<option value="capital">রাজধানী</option>
+<option value="economy">অর্থনীতি</option>
+<option value="entertainment">বিনোদন</option>
+<option value="lifestyle">লাইফস্টাইল</option>
+<option value="pressclub">প্রেসক্লাব</option>
+<option value="world">বিশ্ব</option>
+<option value="development">উন্নয়ন</option>
+<option value="culture">শিল্প সংস্কৃতি</option>
+<option value="business">বাণিজ্য</option>
+<option value="education">শিক্ষা</option>
+<option value="health">স্বাস্থ্য</option>
+<option value="opinion">মতামত</option>
+<option value="religion">ধর্ম</option>
+<option value="crime">অপরাধ</option>
+<option value="law">আইন-আদালত</option>
+<option value="jobs">চাকরি</option>
             </select>
           </div>
 

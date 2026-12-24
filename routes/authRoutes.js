@@ -1,5 +1,7 @@
+
 const express = require("express");
 const router = express.Router();
+
 const authController = require("../controllers/authControllers");
 const middlewares = require("../middlewares/middlewares");
 
@@ -20,6 +22,22 @@ router.get(
   middlewares.auth,
   middlewares.role,
   authController.get_writers
+);
+
+// CHANGE ADMIN EMAIL
+router.put(
+  "/profile/change-email",
+  middlewares.auth,
+  middlewares.role,
+  authController.change_email
+);
+
+// CHANGE ADMIN PASSWORD
+router.put(
+  "/profile/change-password",
+  middlewares.auth,
+  middlewares.role,
+  authController.change_password
 );
 
 module.exports = router;

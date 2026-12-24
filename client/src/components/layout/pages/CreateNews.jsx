@@ -24,19 +24,30 @@ const CreateNews = () => {
   const editor = useRef(null);
 
   // ---------------- CATEGORY LIST ----------------
-  const categories = [
-    { value: "sports", label: "খেলা" },
-    { value: "politics", label: "রাজনীতি" },
-    { value: "tech", label: "প্রযুক্তি" },
-    { value: "international", label: "আন্তর্জাতিক" },
-    { value: "national", label: "জাতীয়" },
-    { value: "country", label: "দেশজুড়ে" },
-    { value: "capital", label: "রাজধানী" },
-    { value: "economy", label: "অর্থনীতি" },
-    { value: "entertainment", label: "বিনোদন" },
-    { value: "lifestyle", label: "লাইফস্টাইল" },
-    { value: "pressclub", label: "প্রেসক্লাব" },
-  ];
+const categories = [
+  { value: "sports", label: "খেলা" },
+  { value: "politics", label: "রাজনীতি" },
+  { value: "tech", label: "প্রযুক্তি" },
+  { value: "international", label: "আন্তর্জাতিক" },
+  { value: "national", label: "জাতীয়" },
+  { value: "country", label: "দেশজুড়ে" },
+  { value: "capital", label: "রাজধানী" },
+  { value: "economy", label: "অর্থনীতি" },
+  { value: "entertainment", label: "বিনোদন" },
+  { value: "lifestyle", label: "লাইফস্টাইল" },
+  { value: "pressclub", label: "প্রেসক্লাব" },
+  { value: "world", label: "বিশ্ব" },
+  { value: "development", label: "উন্নয়ন" },
+  { value: "culture", label: "শিল্প সংস্কৃতি" },
+  { value: "business", label: "বাণিজ্য" },
+  { value: "education", label: "শিক্ষা" },
+  { value: "health", label: "স্বাস্থ্য" },
+  { value: "opinion", label: "মতামত" },
+  { value: "religion", label: "ধর্ম" },
+  { value: "crime", label: "অপরাধ" },
+  { value: "law", label: "আইন-আদালত" },
+  { value: "jobs", label: "চাকরি" },
+];
 
   // ---------------- IMAGE PREVIEW ----------------
   const imageHandle = (e) => {
