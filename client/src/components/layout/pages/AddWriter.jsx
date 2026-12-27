@@ -11,6 +11,7 @@ const inputClass =
 
 const categories = [
   ["social-media", "সোশ্যাল মিডিয়া"],
+  ["education-health", "শিক্ষা ও স্বাস্থ্য"],
   ["sports", "খেলা"],
   ["politics", "রাজনীতি"],
   ["tech", "প্রযুক্তি"],

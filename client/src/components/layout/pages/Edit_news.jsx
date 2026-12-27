@@ -193,6 +193,7 @@ const Edit_news = () => {
 <option value="culture">শিল্প সংস্কৃতি</option>
 <option value="business">বাণিজ্য</option>
 <option value="education">শিক্ষা</option>
+<option value="education-health">শিক্ষা স্বাস্থ্য</option>
 <option value="health">স্বাস্থ্য</option>
 <option value="opinion">মতামত</option>
 <option value="religion">ধর্ম</option>

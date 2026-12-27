@@ -26,6 +26,7 @@ const CreateNews = () => {
   // ---------------- CATEGORY LIST ----------------
 const categories = [
   { value: "social-media", label: "সোশ্যাল মিডিয়া" },
+  { value: "education-health", label: "শিক্ষা স্বাস্থ্য" },
   { value: "sports", label: "খেলা" },
   { value: "politics", label: "রাজনীতি" },
   { value: "technology", label: "প্রযুক্তি" },
