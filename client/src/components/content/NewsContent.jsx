@@ -22,9 +22,11 @@ const NewsContent = () => {
   const [search, setSearch] = useState("");
 
   // ======================
-  // DELETE NEWS (FIXED)
+  // DELETE NEWS
   // ======================
   const handleDelete = async (id) => {
+    if (!window.confirm("Ei news ta delete korben?")) return;
+
     try {
       await axios.delete(`${base_url}/api/news/${id}`, {
         headers: {
@@ -263,7 +265,7 @@ const NewsContent = () => {
                       </button>
                     </td>
 
-                    {/* ACTION */}
+                    {/* ACTION: admin and writer both */}
                     <td className="px-6 py-4">
                       <div className="flex justify-center gap-2">
                         <Link
@@ -273,23 +275,19 @@ const NewsContent = () => {
                           <FaEye />
                         </Link>
 
-                        {store?.user?.role === "writer" && (
-                          <>
-                            <Link
-                              to={`/dashboard/news/edit/${item._id}`}
-                              className="p-2 bg-green-50 text-green-600 rounded-md"
-                            >
-                              <FaEdit />
-                            </Link>
+                        <Link
+                          to={`/dashboard/news/edit/${item._id}`}
+                          className="p-2 bg-green-50 text-green-600 rounded-md"
+                        >
+                          <FaEdit />
+                        </Link>
 
-                            <button
-                              onClick={() => handleDelete(item._id)}
-                              className="p-2 bg-red-50 text-red-500 rounded-md"
-                            >
-                              <FaTrash />
-                            </button>
-                          </>
-                        )}
+                        <button
+                          onClick={() => handleDelete(item._id)}
+                          className="p-2 bg-red-50 text-red-500 rounded-md"
+                        >
+                          <FaTrash />
+                        </button>
                       </div>
                     </td>
                   </tr>

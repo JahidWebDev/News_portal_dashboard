@@ -25,14 +25,15 @@ const CreateNews = () => {
 
   // ---------------- CATEGORY LIST ----------------
 const categories = [
+  { value: "social-media", label: "সোশ্যাল মিডিয়া" },
   { value: "sports", label: "খেলা" },
   { value: "politics", label: "রাজনীতি" },
-  { value: "tech", label: "প্রযুক্তি" },
+  { value: "technology", label: "প্রযুক্তি" },
   { value: "international", label: "আন্তর্জাতিক" },
   { value: "national", label: "জাতীয়" },
-  { value: "country", label: "দেশজুড়ে" },
+  { value: "country", label: "পল্লী বাংলা" },
   { value: "capital", label: "রাজধানী" },
-  { value: "economy", label: "অর্থনীতি" },
+  { value: "economy", label: "বাণিজ্য-অর্থনীতি" },
   { value: "entertainment", label: "বিনোদন" },
   { value: "lifestyle", label: "লাইফস্টাইল" },
   { value: "pressclub", label: "প্রেসক্লাব" },

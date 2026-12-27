@@ -36,6 +36,13 @@ const newsSchema = new Schema(
       default: "",
     },
 
+    // ছবির source
+    imageSource: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     category: {
       type: String,
       required: true,

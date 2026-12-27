@@ -10,6 +10,7 @@ const inputClass =
   "w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10";
 
 const categories = [
+  ["social-media", "সোশ্যাল মিডিয়া"],
   ["sports", "খেলা"],
   ["politics", "রাজনীতি"],
   ["tech", "প্রযুক্তি"],
@@ -32,6 +33,7 @@ const categories = [
   ["crime", "অপরাধ"],
   ["law", "আইন-আদালত"],
   ["jobs", "চাকরি"],
+  
 ];
 
 const Field = ({ label, htmlFor, children }) => (
