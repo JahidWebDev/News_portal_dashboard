@@ -10,11 +10,11 @@ const inputClass =
   "w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10";
 
 const categories = [
-  ["social-media", "সোশ্যাল মিডিয়া"],
-  ["education-health", "শিক্ষা ও স্বাস্থ্য"],
+  ["socialmedia", "সোশ্যাল মিডিয়া"],
+  ["educationhealth", "শিক্ষা ও স্বাস্থ্য"],
   ["sports", "খেলা"],
   ["politics", "রাজনীতি"],
-  ["tech", "প্রযুক্তি"],
+  ["technology", "প্রযুক্তি"],
   ["international", "আন্তর্জাতিক"],
   ["national", "জাতীয়"],
   ["country", "দেশজুড়ে"],
@@ -34,7 +34,7 @@ const categories = [
   ["crime", "অপরাধ"],
   ["law", "আইন-আদালত"],
   ["jobs", "চাকরি"],
-  
+  ["miscellaneous", "পাঁচমিশালী"],
 ];
 
 const Field = ({ label, htmlFor, children }) => (
