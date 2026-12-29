@@ -1,14 +1,5 @@
-const production = "production";
-const development = "development";
-
-const mode = development;
-
-let base_url = "";
-
-if (mode === production) {
-  base_url = ""; // production API
-} else {
-  base_url = "http://localhost:5000"; // local API
-}
+const base_url = import.meta.env.PROD
+  ? "https://infomailbd.com"
+  : "http://localhost:5000";
 
 export { base_url };
