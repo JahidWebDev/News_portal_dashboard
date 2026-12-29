@@ -49,6 +49,8 @@ const Edit_news = () => {
   const [imageFile, setImageFile] = useState(null);
   const [imageCaption, setImageCaption] = useState("");
   const [imageSource, setImageSource] = useState("");
+  const [reporter, setReporter] = useState("");
+  const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
   const [show, setShow] = useState(false);
   const [loader, setLoader] = useState(false);
@@ -80,6 +82,8 @@ const Edit_news = () => {
       setImg(news.image || "");
       setImageCaption(news.imageCaption || "");
       setImageSource(news.imageSource || "");
+      setReporter(news.reporter || "");
+      setLocation(news.location || "");
     } catch (error) {
       console.log(error.response?.data || error.message);
       toast.error("Failed to fetch news");
@@ -151,6 +155,8 @@ const Edit_news = () => {
       formData.append("category", category);
       formData.append("imageCaption", imageCaption);
       formData.append("imageSource", imageSource);
+      formData.append("reporter", reporter);
+      formData.append("location", location);
 
       if (imageFile) {
         formData.append("image", imageFile);
@@ -224,6 +230,31 @@ const Edit_news = () => {
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* REPORTER + LOCATION */}
+          <div className="grid gap-4 mb-5 md:grid-cols-2">
+            <div>
+              <label className="text-sm text-gray-600">Reporter (optional)</label>
+              <input
+                type="text"
+                value={reporter}
+                onChange={(e) => setReporter(e.target.value)}
+                placeholder="যেমন: কূটনৈতিক প্রতিবেদক"
+                className={fieldClass}
+              />
+            </div>
+
+            <div>
+              <label className="text-sm text-gray-600">Location (optional)</label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="যেমন: ঢাকা"
+                className={fieldClass}
+              />
+            </div>
           </div>
 
           {/* IMAGE */}
