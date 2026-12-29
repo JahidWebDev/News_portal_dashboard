@@ -1,29 +1,44 @@
-
 import React, { useContext, useEffect, useState, useCallback } from "react";
 import {
   FaEye,
+  FaSyncAlt,
+  FaUsers,
+  FaChartLine,
   FaNewspaper,
   FaClock,
   FaCheck,
   FaBan,
   FaPenNib,
-  FaUsers,
-  FaChartLine,
-  FaEye as FaPageViews,
-  FaSyncAlt,
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { base_url } from "../../../config/config";
 import storeContext from "../../../context/storeContext";
 
 const STATUS = {
-  active: { label: "Active", style: "bg-green-100 text-green-700" },
-  pending: { label: "Pending", style: "bg-amber-100 text-amber-900" },
-  deactive: { label: "Deactive", style: "bg-gray-100 text-gray-600" },
+  active: { label: "Active", dot: "bg-green-600", text: "text-green-700" },
+  pending: { label: "Pending", dot: "bg-amber-500", text: "text-amber-800" },
+  deactive: { label: "Deactive", dot: "bg-gray-400", text: "text-gray-500" },
 };
 
 const focus =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2";
+
+const plainText = (html = "") =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const formatDate = (value) => {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return "N/A";
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const AdminIndex = () => {
   const { store } = useContext(storeContext);
@@ -35,16 +50,13 @@ const AdminIndex = () => {
     deactiveNews: 0,
     writers: 0,
   });
-
   const [recentNews, setRecentNews] = useState([]);
-
   const [visitorStats, setVisitorStats] = useState({
     totalVisitors: 0,
     todayVisitors: 0,
     todayPageViews: 0,
     totalPageViews: 0,
   });
-
   const [liveVisitors, setLiveVisitors] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -53,120 +65,64 @@ const AdminIndex = () => {
   const fetchDashboardData = useCallback(async () => {
     if (!store.token) return;
 
-    try {
-      setError("");
-      setNewsError("");
+    const headers = { Authorization: `Bearer ${store.token}` };
 
-      const headers = {
-        Authorization: `Bearer ${store.token}`,
-      };
+    const getJson = async (path, message) => {
+      const response = await fetch(`${base_url}${path}`, { headers });
+      if (!response.ok) throw new Error(message);
+      const data = await response.json();
+      if (!data.success) throw new Error(data.message || message);
+      return data;
+    };
 
-      const [
-        statsResponse,
-        liveResponse,
-        newsResponse,
-        writersResponse,
-      ] = await Promise.all([
-        fetch(`${base_url}/api/visitors/stats`, { headers }),
-        fetch(`${base_url}/api/visitors/live`, { headers }),
-        fetch(`${base_url}/api/news/dashboard/news`, { headers }),
-        fetch(`${base_url}/api/auth/writers`, { headers }),
+    const loadVisitors = async () => {
+      const [stats, live] = await Promise.all([
+        getJson("/api/visitors/stats", "Unable to load visitor analytics"),
+        getJson("/api/visitors/live", "Unable to load live visitors"),
       ]);
+      setVisitorStats(stats.stats);
+      setLiveVisitors(live.liveVisitors);
+    };
 
-      // Visitor Analytics
-      try {
-        if (!statsResponse.ok || !liveResponse.ok) {
-          throw new Error("Unable to load visitor analytics");
-        }
+    const loadNews = async () => {
+      const data = await getJson(
+        "/api/news/dashboard/news",
+        "Unable to load news data",
+      );
+      const all = Array.isArray(data.news) ? data.news : [];
+      const countBy = (status) => all.filter((n) => n.status === status).length;
 
-        const statsData = await statsResponse.json();
-        const liveData = await liveResponse.json();
+      setNewsStats((previous) => ({
+        ...previous,
+        totalNews: all.length,
+        pendingNews: countBy("pending"),
+        activeNews: countBy("active"),
+        deactiveNews: countBy("deactive"),
+      }));
+      setRecentNews(all.slice(0, 7));
+    };
 
-        if (!statsData.success || !liveData.success) {
-          throw new Error("Visitor API returned an error");
-        }
+    const loadWriters = async () => {
+      const data = await getJson("/api/auth/writers", "Unable to load writers");
+      setNewsStats((previous) => ({
+        ...previous,
+        writers: Number(data.total) || 0,
+      }));
+    };
 
-        setVisitorStats(statsData.stats);
-        setLiveVisitors(liveData.liveVisitors);
-      } catch (visitorError) {
-        console.error("Visitor error:", visitorError);
-        setError(visitorError.message);
-      }
+    const [visitors, news, writers] = await Promise.allSettled([
+      loadVisitors(),
+      loadNews(),
+      loadWriters(),
+    ]);
 
-      // News Statistics and Recent News
-      try {
-        if (!newsResponse.ok) {
-          throw new Error("Unable to load news data");
-        }
-
-        const newsData = await newsResponse.json();
-
-        if (!newsData.success) {
-          throw new Error(newsData.message || "News API error");
-        }
-
-        const allNews = Array.isArray(newsData.news)
-          ? newsData.news
-          : [];
-
-        const totalNews = allNews.length;
-
-        const pendingNews = allNews.filter(
-          (news) => news.status === "pending"
-        ).length;
-
-        const activeNews = allNews.filter(
-          (news) => news.status === "active"
-        ).length;
-
-        const deactiveNews = allNews.filter(
-          (news) => news.status === "deactive"
-        ).length;
-
-        setNewsStats((previous) => ({
-          ...previous,
-          totalNews,
-          pendingNews,
-          activeNews,
-          deactiveNews,
-        }));
-
-        setRecentNews(allNews.slice(0, 7));
-      } catch (newsErr) {
-        console.error("News dashboard error:", newsErr);
-        setNewsError(newsErr.message);
-      }
-
-      // Writer Count
-      try {
-        if (!writersResponse.ok) {
-          throw new Error("Unable to load writers");
-        }
-
-        const writersData = await writersResponse.json();
-
-        if (!writersData.success) {
-          throw new Error("Writer API returned an error");
-        }
-
-        setNewsStats((previous) => ({
-          ...previous,
-          writers: Number(writersData.total) || 0,
-        }));
-      } catch (writerError) {
-        console.error("Writer error:", writerError);
-        setNewsError((previous) =>
-          previous
-            ? `${previous} | ${writerError.message}`
-            : writerError.message
-        );
-      }
-    } catch (err) {
-      console.error("Dashboard error:", err);
-      setNewsError(err.message || "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
+    setError(visitors.reason?.message || "");
+    setNewsError(
+      [news.reason?.message, writers.reason?.message]
+        .filter(Boolean)
+        .join(" | "),
+    );
+    setLoading(false);
   }, [store.token]);
 
   useEffect(() => {
@@ -177,164 +133,92 @@ const AdminIndex = () => {
     }
 
     fetchDashboardData();
-
     const interval = setInterval(fetchDashboardData, 15000);
-
     return () => clearInterval(interval);
   }, [store.token, fetchDashboardData]);
 
+  const show = (value) =>
+    loading ? "..." : Number(value || 0).toLocaleString();
+
   const visitorCards = [
-    {
-      title: "Live Visitors",
-      count: liveVisitors,
-      icon: FaUsers,
-      tone: "bg-green-100 text-green-700",
-    },
-    {
-      title: "Total Visitors",
-      count: visitorStats.totalVisitors,
-      icon: FaChartLine,
-      tone: "bg-gray-900 text-white",
-    },
-    {
-      title: "Today's Visitors",
-      count: visitorStats.todayVisitors,
-      icon: FaUsers,
-      tone: "bg-amber-100 text-amber-800",
-    },
-    {
-      title: "Total Page Views",
-      count: visitorStats.totalPageViews,
-      icon: FaPageViews,
-      tone: "bg-blue-100 text-blue-700",
-    },
+    ["Live visitors", liveVisitors, FaUsers, "bg-green-100 text-green-700"],
+    ["Total visitors", visitorStats.totalVisitors, FaChartLine, "bg-gray-900 text-white"],
+    ["Today's visitors", visitorStats.todayVisitors, FaUsers, "bg-amber-100 text-amber-800"],
+    ["Total page views", visitorStats.totalPageViews, FaEye, "bg-blue-100 text-blue-700"],
   ];
 
-  const stats = [
-    {
-      title: "Total news",
-      count: newsStats.totalNews,
-      icon: FaNewspaper,
-      tone: "bg-gray-900 text-white",
-    },
-    {
-      title: "Pending news",
-      count: newsStats.pendingNews,
-      icon: FaClock,
-      tone: "bg-amber-100 text-amber-800",
-    },
-    {
-      title: "Active news",
-      count: newsStats.activeNews,
-      icon: FaCheck,
-      tone: "bg-green-100 text-green-700",
-    },
-    {
-      title: "Deactive news",
-      count: newsStats.deactiveNews,
-      icon: FaBan,
-      tone: "bg-gray-100 text-gray-600",
-    },
-    {
-      title: "Writers",
-      count: newsStats.writers,
-      icon: FaPenNib,
-      tone: "bg-red-50 text-red-600",
-    },
+  const newsCards = [
+    ["Total news", newsStats.totalNews, FaNewspaper, "bg-gray-900 text-white"],
+    ["Pending news", newsStats.pendingNews, FaClock, "bg-amber-100 text-amber-800"],
+    ["Active news", newsStats.activeNews, FaCheck, "bg-green-100 text-green-700"],
+    ["Deactive news", newsStats.deactiveNews, FaBan, "bg-gray-100 text-gray-600"],
+    ["Writers", newsStats.writers, FaPenNib, "bg-red-50 text-red-600"],
   ];
+
+  const renderCard = ([title, count, Icon, tone]) => (
+    <div
+      key={title}
+      className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white p-3"
+    >
+      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tone}`}>
+        <Icon aria-hidden="true" />
+      </span>
+      <div className="flex min-w-0 flex-col-reverse">
+        <dt className="text-xs text-gray-500">{title}</dt>
+        <dd className="text-2xl font-bold leading-tight tabular-nums">{show(count)}</dd>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="flex flex-col gap-3 bg-gray-100 p-3 text-gray-900 lg:h-[calc(100vh-var(--top-offset,0px))] lg:overflow-hidden lg:pl-0">
-
-      <header className="flex shrink-0 items-center justify-between border-b-4 border-gray-900 pb-2">
-        <h1 className="font-serif text-2xl font-bold">
-          Newsroom overview
-        </h1>
+    <div className="flex min-w-0 flex-col gap-4 bg-gray-100 p-3 text-gray-900 lg:pl-0">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b-4 border-gray-900 pb-3">
+        <div>
+          <h1 className="font-serif text-2xl font-bold">Newsroom overview</h1>
+          <p className="text-sm text-gray-500">
+            {new Date().toLocaleDateString("en-GB", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </p>
+        </div>
 
         <button
+          type="button"
           onClick={fetchDashboardData}
-          disabled={loading}
-          className="flex items-center gap-2 rounded-md bg-gray-900 px-3 py-2 text-sm text-white hover:bg-gray-700 disabled:opacity-50"
+          className={`flex items-center gap-2 rounded-md border border-gray-900 px-3 py-2 text-sm font-medium hover:bg-gray-900 hover:text-white ${focus}`}
         >
-          <FaSyncAlt className={loading ? "animate-spin" : ""} />
+          <FaSyncAlt aria-hidden="true" />
           Refresh
         </button>
       </header>
 
-      {/* Visitor Analytics */}
-      <section className="shrink-0">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="font-serif text-lg font-bold">
-            Visitor Analytics
-          </h2>
+      {[error, newsError].filter(Boolean).map((message) => (
+        <p
+          key={message}
+          role="alert"
+          className="border-l-4 border-red-600 bg-red-50 p-3 text-sm text-red-700"
+        >
+          {message}
+        </p>
+      ))}
 
-          <span className="flex items-center gap-1 text-xs font-medium text-green-700">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-green-500" />
-            Live Tracking
-          </span>
-        </div>
-
+      <section>
+        <h2 className="mb-2 font-serif text-lg font-bold">Visitor analytics</h2>
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {visitorCards.map(({ title, count, icon: Icon, tone }) => (
-            <div
-              key={title}
-              className="flex items-center gap-3 rounded-lg bg-white p-3"
-            >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tone}`}>
-                <Icon aria-hidden="true" />
-              </span>
-
-              <div className="flex min-w-0 flex-col-reverse">
-                <dt className="text-xs text-gray-500">{title}</dt>
-                <dd className="text-2xl font-bold leading-tight tabular-nums">
-                  {loading ? "..." : count.toLocaleString()}
-                </dd>
-              </div>
-            </div>
-          ))}
+          {visitorCards.map(renderCard)}
         </dl>
-
-        {error && (
-          <p className="mt-2 rounded-md bg-red-50 p-2 text-sm text-red-700">
-            {error}
-          </p>
-        )}
       </section>
 
-      {/* Real News Statistics */}
-      <dl className="grid shrink-0 grid-cols-2 gap-3 md:grid-cols-5">
-        {stats.map(({ title, count, icon: Icon, tone }) => (
-          <div
-            key={title}
-            className="flex items-center gap-3 rounded-lg bg-white p-3"
-          >
-            <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${tone}`}>
-              <Icon aria-hidden="true" />
-            </span>
-
-            <div className="flex flex-col-reverse">
-              <dt className="text-sm text-gray-500">{title}</dt>
-              <dd className="text-2xl font-bold leading-tight tabular-nums">
-                {loading ? "..." : count.toLocaleString()}
-              </dd>
-            </div>
-          </div>
-        ))}
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        {newsCards.map(renderCard)}
       </dl>
 
-      {newsError && (
-        <p className="rounded-md bg-red-50 p-2 text-sm text-red-700">
-          {newsError}
-        </p>
-      )}
-
-      {/* Recent News */}
-      <section className="flex flex-col rounded-lg bg-white lg:min-h-0 lg:flex-1">
-        <div className="flex shrink-0 items-center justify-between px-4 py-3">
-          <h2 className="font-serif text-xl font-bold">
-            Recent news
-          </h2>
-
+      <section className="min-w-0 rounded-lg border border-gray-200 bg-white">
+        <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
+          <h2 className="font-serif text-xl font-bold">Recent news</h2>
           <Link
             to="/dashboard/news"
             className={`rounded text-sm font-medium text-red-700 hover:underline ${focus}`}
@@ -343,87 +227,69 @@ const AdminIndex = () => {
           </Link>
         </div>
 
-        <div className="overflow-auto lg:min-h-0 lg:flex-1">
-          <table className="w-full whitespace-nowrap text-left text-sm text-gray-600">
-            <thead className="sticky top-0 bg-gray-50 text-gray-700">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[960px] table-fixed text-left text-sm text-gray-600">
+            <thead className="bg-gray-50 text-gray-700">
               <tr>
-                {["No", "Story", "Category", "Description", "Date", "Status", "Action"].map((h) => (
-                  <th
-                    key={h}
-                    scope="col"
-                    className="px-4 py-2.5 font-semibold"
-                  >
-                    {h}
-                  </th>
-                ))}
+                <th className="px-4 py-2.5 font-semibold">Story</th>
+                <th className="w-32 px-4 py-2.5 font-semibold">Category</th>
+                <th className="px-4 py-2.5 font-semibold">Description</th>
+                <th className="w-32 px-4 py-2.5 font-semibold">Date</th>
+                <th className="w-28 px-4 py-2.5 font-semibold">Status</th>
+                <th className="w-20 px-4 py-2.5 font-semibold">Action</th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-gray-100">
-              {loading && recentNews.length === 0 ? (
+              {recentNews.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-4 py-8 text-center">
-                    Loading news...
-                  </td>
-                </tr>
-              ) : recentNews.length === 0 ? (
-                <tr>
-                  <td colSpan="7" className="px-4 py-8 text-center">
-                    No news found
+                  <td colSpan="6" className="px-4 py-10 text-center">
+                    {loading ? "Loading news..." : "No news found"}
                   </td>
                 </tr>
               ) : (
-                recentNews.map((news, i) => {
+                recentNews.map((news) => {
+                  const id = news._id || news.id;
                   const status = STATUS[news.status] || {
                     label: news.status || "Unknown",
-                    style: "bg-gray-100 text-gray-600",
+                    dot: "bg-gray-400",
+                    text: "text-gray-500",
                   };
 
                   return (
-                    <tr key={news._id || news.id} className="hover:bg-gray-50">
-                      <td className="px-4 py-2 tabular-nums">
-                        {i + 1}
-                      </td>
-
-                      <td className="px-4 py-2">
+                    <tr key={id} className="hover:bg-gray-50">
+                      <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <img
                             className="h-10 w-14 shrink-0 rounded bg-gray-200 object-cover"
-                            src={news.image || ""}
+                            src={news.image || undefined}
                             alt=""
                           />
-
-                          <span className="max-w-xs truncate font-serif text-base text-gray-900">
+                          <p className="min-w-0 truncate font-serif text-base text-gray-900">
                             {news.title}
-                          </span>
+                          </p>
                         </div>
                       </td>
-
-                      <td className="px-4 py-2">
-                        {news.category}
+                      <td className="truncate px-4 py-3">{news.category}</td>
+                      <td className="truncate px-4 py-3">
+                        {plainText(news.description)}
                       </td>
-
-                     <td>
-  {news.description?.replace(/<[^>]*>/g, "").trim()}
-</td>
-
-                      <td className="px-4 py-2">
-                        {news.createdAt
-                          ? new Date(news.createdAt).toLocaleDateString()
-                          : news.date
-                            ? new Date(news.date).toLocaleDateString()
-                            : "N/A"}
+                      <td className="px-4 py-3 tabular-nums">
+                        {formatDate(news.createdAt || news.date)}
                       </td>
-
-                      <td className="px-4 py-2">
-                        <span className={`rounded px-2.5 py-1 text-xs font-medium ${status.style}`}>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`flex items-center gap-2 font-medium ${status.text}`}
+                        >
+                          <span
+                            className={`h-2 w-2 rounded-full ${status.dot}`}
+                          />
                           {status.label}
                         </span>
                       </td>
-
-                      <td className="px-4 py-2">
+                      <td className="px-4 py-3">
                         <Link
-                          to={`/view/${news._id || news.id}`}
+                          to={`/view/${id}`}
                           aria-label={`View ${news.title}`}
                           className={`inline-flex rounded-md bg-gray-100 p-2 text-gray-700 hover:bg-gray-900 hover:text-white ${focus}`}
                         >
