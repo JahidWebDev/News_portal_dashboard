@@ -133,7 +133,7 @@ class visitorController {
       const visitor = await visitorModel.findOneAndUpdate(
         { visitorId },
         { $set: update },
-        { new: true }
+        { returnDocument: "after" }
       );
 
       if (!visitor) {

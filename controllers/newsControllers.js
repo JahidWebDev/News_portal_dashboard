@@ -44,7 +44,7 @@ const sendPublicNews = async (res, key) => {
     const news = await newsModel.findOneAndUpdate(
       { ...filter, status: "active" },
       { $inc: { count: 1 } },
-      { new: true, timestamps: false }
+      { returnDocument: "after", timestamps: false }
     );
 
     if (!news) {
@@ -169,7 +169,7 @@ class newsController {
         id,
         updateData,
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
         }
       );
@@ -309,7 +309,7 @@ class newsController {
             : {}),
         },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
         }
       );
@@ -379,7 +379,7 @@ class newsController {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
         }
       );
 
@@ -421,7 +421,7 @@ class newsController {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
         }
       );
 
