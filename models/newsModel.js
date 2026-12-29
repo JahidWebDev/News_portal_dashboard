@@ -1,3 +1,4 @@
+
 const { Schema, model } = require("mongoose");
 
 const newsSchema = new Schema(
@@ -49,8 +50,19 @@ const newsSchema = new Schema(
       default: "",
       trim: true,
     },
-reporter: { type: String, default: "", trim: true },
-location: { type: String, default: "", trim: true },
+
+    reporter: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    location: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
     category: {
       type: String,
       required: true,
@@ -67,6 +79,17 @@ location: { type: String, default: "", trim: true },
       default: "pending",
     },
 
+    // ================= FEATURED NEWS PIN =================
+    isPinned: {
+      type: Boolean,
+      default: false,
+    },
+
+    pinnedAt: {
+      type: Date,
+      default: null,
+    },
+
     count: {
       type: Number,
       default: 0,
@@ -74,5 +97,8 @@ location: { type: String, default: "", trim: true },
   },
   { timestamps: true }
 );
+
+// Featured news query optimization
+newsSchema.index({ isPinned: 1, status: 1, pinnedAt: -1 });
 
 module.exports = model("News", newsSchema);
