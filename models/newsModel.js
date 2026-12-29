@@ -43,6 +43,14 @@ const newsSchema = new Schema(
       trim: true,
     },
 
+    // ছবির নিচের caption
+    imageCaption: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+reporter: { type: String, default: "", trim: true },
+location: { type: String, default: "", trim: true },
     category: {
       type: String,
       required: true,

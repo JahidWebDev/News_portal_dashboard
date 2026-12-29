@@ -56,8 +56,8 @@ class newsController {
   async add_news(req, res) {
     try {
       const { id, name } = req.user;
-      const { title, description, category, imageSource } = req.body;
-
+      const { title, description, category, imageSource, imageCaption, reporter, location } =
+  req.body;
       if (!title || !description || !category) {
         return res
           .status(400)
@@ -77,6 +77,9 @@ class newsController {
         description,
         category,
         imageSource: imageSource?.trim() || "",
+        imageCaption: imageCaption?.trim() || "",
+        reporter: reporter?.trim() || "",
+location: location?.trim() || "",
         slug: makeSlug(title),
         image: req.file.path,
         date: moment().format("LL"),
@@ -94,22 +97,27 @@ class newsController {
   async update_news(req, res) {
     try {
       const { id } = req.params;
-      const { title, description, category, imageSource } = req.body;
+      const {
+        title,
+        description,
+        category,
+        imageSource,
+        imageCaption,
+        reporter,
+        location,
+      } = req.body;
 
       const existingNews = await newsModel.findById(id);
       if (!existingNews) return notFound(res);
 
-      if (req.file && existingNews.image?.includes("cloudinary")) {
-        try {
-          const publicId = existingNews.image
-            .split("/")
-            .slice(-1)[0]
-            .split(".")[0];
-
-          await cloudinary.uploader.destroy(publicId);
-        } catch (err) {
-          console.log("Cloudinary delete error:", err.message);
-        }
+      // শুধু admin বা খবরের লেখক আপডেট করতে পারবে
+      if (
+        req.user.role !== "admin" &&
+        existingNews.writerId.toString() !== req.user.id
+      ) {
+        return res
+          .status(403)
+          .json({ success: false, message: "Unauthorized" });
       }
 
       const newTitle = title?.trim();
@@ -119,6 +127,9 @@ class newsController {
         description: description || existingNews.description,
         category: category || existingNews.category,
         imageSource: imageSource ?? existingNews.imageSource,
+        imageCaption: imageCaption ?? existingNews.imageCaption,
+        reporter: reporter ?? existingNews.reporter,
+        location: location ?? existingNews.location,
         // শিরোনাম না বদলালে slug বদলাবে না, পুরোনো link ঠিক থাকবে
         slug:
           newTitle && newTitle !== existingNews.title
@@ -132,6 +143,20 @@ class newsController {
         new: true,
         runValidators: true,
       });
+
+      // আপডেট সফল হওয়ার পরে পুরোনো ছবি মুছবে
+      if (req.file && existingNews.image?.includes("cloudinary")) {
+        try {
+          // ফোল্ডারসহ public id বের করে
+          const publicId = existingNews.image.match(
+            /\/upload\/(?:v\d+\/)?(.+)\.[^./]+$/
+          )?.[1];
+
+          if (publicId) await cloudinary.uploader.destroy(publicId);
+        } catch (err) {
+          console.log("Cloudinary delete error:", err.message);
+        }
+      }
 
       return res
         .status(200)

@@ -1,4 +1,3 @@
-
 import React, { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -10,7 +9,7 @@ const inputClass =
   "w-full h-11 px-3 bg-white border border-slate-300 rounded-lg text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10";
 
 const categories = [
-  ["socialmedia", "সোশ্যাল মিডিয়া"],
+  ["social-media", "সোশ্যাল মিডিয়া"],
   ["educationhealth", "শিক্ষা ও স্বাস্থ্য"],
   ["sports", "খেলা"],
   ["politics", "রাজনীতি"],

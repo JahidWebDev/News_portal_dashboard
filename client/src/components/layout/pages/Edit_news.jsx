@@ -8,6 +8,37 @@ import storeContext from "../../../context/storeContext";
 import axios from "axios";
 import { toast } from "react-toastify";
 
+const categories = [
+  ["social-media", "সোশ্যাল মিডিয়া"],
+  ["sports", "খেলা"],
+  ["politics", "রাজনীতি"],
+  ["technology", "প্রযুক্তি"],
+  ["international", "আন্তর্জাতিক"],
+  ["national", "জাতীয়"],
+  ["country", "দেশজুড়ে"],
+  ["capital", "রাজধানী"],
+  ["economy", "অর্থনীতি"],
+  ["entertainment", "বিনোদন"],
+  ["lifestyle", "লাইফস্টাইল"],
+  ["pressclub", "প্রেসক্লাব"],
+  ["world", "বিশ্ব"],
+  ["development", "উন্নয়ন"],
+  ["culture", "শিল্প সংস্কৃতি"],
+  ["business", "বাণিজ্য"],
+  ["education", "শিক্ষা"],
+  ["educationhealth", "শিক্ষা ও স্বাস্থ্য"],
+  ["health", "স্বাস্থ্য"],
+  ["opinion", "মতামত"],
+  ["religion", "ধর্ম"],
+  ["crime", "অপরাধ"],
+  ["law", "আইন-আদালত"],
+  ["jobs", "চাকরি"],
+  ["miscellaneous", "পাঁচমিশালী"],
+];
+
+const fieldClass =
+  "w-full mt-2 px-4 py-2 border border-gray-200 rounded-lg outline-none";
+
 const Edit_news = () => {
   const { store } = useContext(storeContext);
   const { id } = useParams();
@@ -16,6 +47,8 @@ const Edit_news = () => {
   const [title, setTitle] = useState("");
   const [img, setImg] = useState("");
   const [imageFile, setImageFile] = useState(null);
+  const [imageCaption, setImageCaption] = useState("");
+  const [imageSource, setImageSource] = useState("");
   const [description, setDescription] = useState("");
   const [show, setShow] = useState(false);
   const [loader, setLoader] = useState(false);
@@ -45,6 +78,8 @@ const Edit_news = () => {
       setCategory(news.category || "");
       setDescription(news.description || "");
       setImg(news.image || "");
+      setImageCaption(news.imageCaption || "");
+      setImageSource(news.imageSource || "");
     } catch (error) {
       console.log(error.response?.data || error.message);
       toast.error("Failed to fetch news");
@@ -114,6 +149,8 @@ const Edit_news = () => {
       formData.append("title", title);
       formData.append("description", description);
       formData.append("category", category);
+      formData.append("imageCaption", imageCaption);
+      formData.append("imageSource", imageSource);
 
       if (imageFile) {
         formData.append("image", imageFile);
@@ -125,8 +162,6 @@ const Edit_news = () => {
           "Content-Type": "multipart/form-data",
         },
       });
-
-      console.log("UPDATE RESPONSE:", data);
 
       toast.success(data?.message || "News updated successfully");
     } catch (error) {
@@ -161,7 +196,7 @@ const Edit_news = () => {
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full mt-2 px-4 py-2 border border-gray-200 rounded-lg outline-none"
+              className={fieldClass}
               type="text"
               required
             />
@@ -173,33 +208,21 @@ const Edit_news = () => {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full mt-2 px-4 py-2 border border-gray-200 rounded-lg outline-none"
+              className={fieldClass}
               required
             >
               <option value="">Select Category</option>
-           <option value="sports">খেলা</option>
-<option value="politics">রাজনীতি</option>
-<option value="tech">প্রযুক্তি</option>
-<option value="international">আন্তর্জাতিক</option>
-<option value="national">জাতীয়</option>
-<option value="country">দেশজুড়ে</option>
-<option value="capital">রাজধানী</option>
-<option value="economy">অর্থনীতি</option>
-<option value="entertainment">বিনোদন</option>
-<option value="lifestyle">লাইফস্টাইল</option>
-<option value="pressclub">প্রেসক্লাব</option>
-<option value="world">বিশ্ব</option>
-<option value="development">উন্নয়ন</option>
-<option value="culture">শিল্প সংস্কৃতি</option>
-<option value="business">বাণিজ্য</option>
-<option value="education">শিক্ষা</option>
-<option value="education-health">শিক্ষা স্বাস্থ্য</option>
-<option value="health">স্বাস্থ্য</option>
-<option value="opinion">মতামত</option>
-<option value="religion">ধর্ম</option>
-<option value="crime">অপরাধ</option>
-<option value="law">আইন-আদালত</option>
-<option value="jobs">চাকরি</option>
+
+              {/* পুরোনো news-এর category লিস্টে না থাকলেও দেখাবে */}
+              {category && !categories.some(([value]) => value === category) && (
+                <option value={category}>{category}</option>
+              )}
+
+              {categories.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -211,7 +234,7 @@ const Edit_news = () => {
               {img ? (
                 <img
                   src={img}
-                  className="h-full w-full object-cover rounded-xl"
+                  className="h-full w-full object-contain rounded-xl"
                   alt="preview"
                 />
               ) : (
@@ -221,8 +244,37 @@ const Edit_news = () => {
                 </div>
               )}
 
-              <input type="file" className="hidden" onChange={imageHandle} />
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={imageHandle}
+              />
             </label>
+          </div>
+
+          {/* IMAGE CAPTION */}
+          <div className="mb-5">
+            <label className="text-sm text-gray-600">Image Caption</label>
+            <input
+              value={imageCaption}
+              onChange={(e) => setImageCaption(e.target.value)}
+              placeholder="ছবির নিচে যা লিখতে চান"
+              className={fieldClass}
+              type="text"
+            />
+          </div>
+
+          {/* IMAGE SOURCE */}
+          <div className="mb-5">
+            <label className="text-sm text-gray-600">Image Source</label>
+            <input
+              value={imageSource}
+              onChange={(e) => setImageSource(e.target.value)}
+              placeholder="যেমন: সংগৃহীত"
+              className={fieldClass}
+              type="text"
+            />
           </div>
 
           {/* DESCRIPTION */}

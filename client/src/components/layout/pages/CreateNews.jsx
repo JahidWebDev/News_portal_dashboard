@@ -1,6 +1,6 @@
-import React, { useRef, useState, useContext, useEffect } from "react";
+import React, { useState, useContext, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { MdCloudUpload } from "react-icons/md";
+import { MdCloudUpload, MdClose } from "react-icons/md";
 import JoditEditor from "jodit-react";
 import Gallery from "../../content/Gallery";
 import { base_url } from "../../../config/config";
@@ -8,24 +8,9 @@ import storeContext from "../../../context/storeContext";
 import axios from "axios";
 import { toast } from "react-toastify";
 
-const CreateNews = () => {
-  const { store } = useContext(storeContext);
-
-  const [category, setCategory] = useState("");
-  const [title, setTitle] = useState("");
-  const [img, setImg] = useState("");
-  const [imageFile, setImageFile] = useState(null);
-  const [description, setDescription] = useState("");
-  const [show, setShow] = useState(false);
-  const [loader, setLoader] = useState(false);
-  const [images, setImages] = useState([]);
-  const [imagesLoader, setImagesLoader] = useState(false);
-
-  const editor = useRef(null);
-
-  // ---------------- CATEGORY LIST ----------------
+// ---------------- CATEGORY LIST ----------------
 const categories = [
-  { value: "socialmedia", label: "সোশ্যাল মিডিয়া" },
+  { value: "social-media", label: "সোশ্যাল মিডিয়া" },
   { value: "educationhealth", label: "শিক্ষা স্বাস্থ্য" },
   { value: "sports", label: "খেলা" },
   { value: "politics", label: "রাজনীতি" },
@@ -52,64 +37,102 @@ const categories = [
   { value: "miscellaneous", label: "পাঁচমিশালী" },
 ];
 
-  // ---------------- IMAGE PREVIEW ----------------
-  const imageHandle = (e) => {
-    const file = e.target.files?.[0];
+const labelClass = "font-medium text-gray-600";
+const field =
+  "w-full px-3 py-2 bg-white border border-gray-300 rounded-md outline-none h-11 focus:border-black";
 
+const CreateNews = () => {
+  const { store } = useContext(storeContext);
+
+  const [category, setCategory] = useState("");
+  const [title, setTitle] = useState("");
+  const [img, setImg] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [imageCaption, setImageCaption] = useState("");
+  const [imageSource, setImageSource] = useState("");
+  const [description, setDescription] = useState("");
+  const [reporter, setReporter] = useState("");
+  const [location, setLocation] = useState("");
+  const [show, setShow] = useState(false);
+  const [loader, setLoader] = useState(false);
+  const [images, setImages] = useState([]);
+  const [imagesLoader, setImagesLoader] = useState(false);
+
+  const editorConfig = useMemo(
+    () => ({
+      height: 460,
+      placeholder: "খবরের বিস্তারিত লিখুন...",
+      // এডিটরের ভেতরের ছবি পুরো চওড়ায় বসবে
+      style: { fontSize: "17px", lineHeight: "1.8" },
+      editorClassName: "[&_img]:!w-full [&_img]:!h-auto",
+    }),
+    []
+  );
+
+  // পুরোনো প্রিভিউ URL মেমোরি থেকে মুছে ফেলা
+  useEffect(() => {
+    return () => {
+      if (img) URL.revokeObjectURL(img);
+    };
+  }, [img]);
+
+  // ---------------- IMAGE PREVIEW ----------------
+  const selectImage = (file) => {
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("শুধু ছবি ফাইল দিন");
+      return;
+    }
 
     setImg(URL.createObjectURL(file));
     setImageFile(file);
+  };
+
+  const imageHandle = (e) => {
+    selectImage(e.target.files?.[0]);
+    e.target.value = "";
+  };
+
+  const dropHandle = (e) => {
+    e.preventDefault();
+    selectImage(e.dataTransfer.files?.[0]);
+  };
+
+  const removeImage = () => {
+    setImg("");
+    setImageFile(null);
   };
 
   // ---------------- ADD NEWS ----------------
   const added = async (e) => {
     e.preventDefault();
 
+    const hasText = description.replace(/<[^>]*>|&nbsp;/g, "").trim();
+    const hasMedia = /<(img|iframe|video|table)/i.test(description);
+
+    // VALIDATION
+    if (!title.trim()) return toast.error("শিরোনাম দিন");
+    if (!category) return toast.error("ক্যাটাগরি বাছাই করুন");
+    if (!hasText && !hasMedia) return toast.error("বিস্তারিত লিখুন");
+    if (!imageFile) return toast.error("ছবি দিন");
+
     try {
       setLoader(true);
 
-      // VALIDATION
-      if (!title.trim()) {
-        toast.error("Title is required");
-        return;
-      }
-
-      if (!category) {
-        toast.error("Category is required");
-        return;
-      }
-
-      if (!description) {
-        toast.error("Description is required");
-        return;
-      }
-
-      if (!imageFile) {
-        toast.error("Image is required");
-        return;
-      }
-
       const formData = new FormData();
-
-      formData.append("title", title);
+      formData.append("title", title.trim());
       formData.append("description", description);
       formData.append("category", category);
+      formData.append("reporter", reporter);
+      formData.append("location", location);
+      formData.append("imageCaption", imageCaption);
+      formData.append("imageSource", imageSource);
       formData.append("image", imageFile);
 
-      console.log("IMAGE FILE:", imageFile);
-
-      const { data } = await axios.post(
-        `${base_url}/api/news/add`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${store?.token}`,
-          },
-        }
-      );
-
-      console.log(data);
+      const { data } = await axios.post(`${base_url}/api/news/add`, formData, {
+        headers: { Authorization: `Bearer ${store?.token}` },
+      });
 
       if (data?.success) {
         toast.success(data?.message || "News added successfully");
@@ -118,54 +141,43 @@ const categories = [
         setTitle("");
         setDescription("");
         setCategory("");
-        setImg("");
-        setImageFile(null);
+        setReporter("");
+        setLocation("");
+        removeImage();
+        setImageCaption("");
+        setImageSource("");
       }
-
     } catch (error) {
       console.log("ADD ERROR:", error);
-
       console.log("SERVER:", error?.response?.data);
-
-      toast.error(
-        error?.response?.data?.message || "Failed to add news"
-      );
-
+      toast.error(error?.response?.data?.message || "Failed to add news");
     } finally {
       setLoader(false);
     }
   };
 
   // ---------------- GET IMAGES ----------------
-  const get_images = async () => {
-    try {
-      if (!store?.token) return;
-
-      const { data } = await axios.get(
-        `${base_url}/api/news/images`,
-        {
-          headers: {
-            Authorization: `Bearer ${store?.token}`,
-          },
-        }
-      );
-
-      setImages(data?.images || []);
-
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
   useEffect(() => {
-    if (show) {
-      get_images();
-    }
-  }, [show]);
+    if (!show || !store?.token) return;
+
+    const get_images = async () => {
+      try {
+        const { data } = await axios.get(`${base_url}/api/news/images`, {
+          headers: { Authorization: `Bearer ${store.token}` },
+        });
+        setImages(data?.images || []);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    get_images();
+  }, [show, store?.token]);
 
   // ---------------- MULTI IMAGE UPLOAD ----------------
   const imageHandler = async (e) => {
-    const files = e.target.files;
+    const input = e.target;
+    const files = input.files;
 
     if (!files || files.length === 0) return;
 
@@ -173,44 +185,33 @@ const categories = [
       setImagesLoader(true);
 
       const formData = new FormData();
-
-      Array.from(files).forEach((file) => {
-        formData.append("images", file);
-      });
+      Array.from(files).forEach((file) => formData.append("images", file));
 
       const { data } = await axios.post(
         `${base_url}/api/news/images/add`,
         formData,
-        {
-          headers: {
-            Authorization: `Bearer ${store?.token}`,
-          },
-        }
+        { headers: { Authorization: `Bearer ${store?.token}` } }
       );
 
       setImages((prev) => [...prev, ...(data?.images || [])]);
-
       toast.success(data?.message || "Images uploaded");
-
     } catch (error) {
       console.log(error);
       toast.error("Upload failed");
     } finally {
       setImagesLoader(false);
+      input.value = "";
     }
   };
 
   return (
     <div className="bg-white rounded-md">
-
       {/* HEADER */}
-      <div className="flex justify-between p-4">
-        <h2 className="text-xl font-medium">
-          Add News
-        </h2>
+      <div className="flex items-center justify-between p-4 border-b">
+        <h2 className="text-xl font-medium">Add News</h2>
 
         <Link
-          className="px-3 py-[6px] bg-black rounded-sm text-white"
+          className="px-4 py-2 bg-black rounded-sm text-white hover:bg-gray-800"
           to="/dashboard/news"
         >
           News
@@ -219,72 +220,80 @@ const categories = [
 
       {/* FORM */}
       <div className="p-4">
-
         <form onSubmit={added}>
-
           {/* TITLE */}
           <div className="flex flex-col gap-y-2 mb-6">
-
-            <label className="font-medium text-gray-600">
-              Title
-            </label>
-
+            <label htmlFor="title" className={labelClass}>Title</label>
             <input
+              id="title"
+              type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              type="text"
               placeholder="Enter news title"
-              className="px-3 py-2 border rounded-md outline-none h-10"
+              className={field}
             />
-
           </div>
 
           {/* CATEGORY */}
           <div className="flex flex-col gap-y-2 mb-6">
-
-            <label className="font-medium text-gray-600">
-              Category
-            </label>
-
+            <label htmlFor="category" className={labelClass}>Category</label>
             <select
+              id="category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="px-3 py-2 border rounded-md outline-none h-10"
+              className={field}
             >
-              <option value="">
-                Select Category
-              </option>
-
+              <option value="">Select Category</option>
               {categories.map((cat) => (
-                <option
-                  key={cat.value}
-                  value={cat.value}
-                >
+                <option key={cat.value} value={cat.value}>
                   {cat.label}
                 </option>
               ))}
             </select>
+          </div>
 
+          {/* REPORTER + LOCATION */}
+          <div className="grid gap-4 mb-6 md:grid-cols-2">
+            <div className="flex flex-col gap-y-2">
+              <label htmlFor="reporter" className={labelClass}>Reporter (optional)</label>
+              <input
+                id="reporter"
+                type="text"
+                value={reporter}
+                onChange={(e) => setReporter(e.target.value)}
+                placeholder="যেমন: কূটনৈতিক প্রতিবেদক"
+                className={field}
+              />
+            </div>
+
+            <div className="flex flex-col gap-y-2">
+              <label htmlFor="location" className={labelClass}>Location (optional)</label>
+              <input
+                id="location"
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="যেমন: ঢাকা"
+                className={field}
+              />
+            </div>
           </div>
 
           {/* IMAGE */}
-          <div className="mb-6">
-
-            <label className="w-full h-[240px] flex justify-center items-center border-2 border-dashed rounded cursor-pointer overflow-hidden">
-
+          <div className="relative mb-6">
+            <label
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={dropHandle}
+              className={`flex justify-center items-center w-full h-[240px] md:h-[360px] overflow-hidden rounded-md cursor-pointer ${
+                img ? "" : "border-2 border-dashed border-gray-300 hover:border-black"
+              }`}
+            >
               {img ? (
-                <img
-                  src={img}
-                  alt="preview"
-                  className="w-full h-full object-cover"
-                />
+                <img src={img} alt="preview" className="w-full h-full object-cover" />
               ) : (
-                <div className="flex flex-col items-center gap-y-2">
-
-                  <MdCloudUpload className="text-2xl" />
-
+                <div className="flex flex-col items-center gap-y-2 text-gray-600">
+                  <MdCloudUpload className="text-3xl" />
                   <span>Select Image</span>
-
                 </div>
               )}
 
@@ -292,69 +301,93 @@ const categories = [
                 type="file"
                 accept="image/*"
                 onChange={imageHandle}
-                className="hidden"
+                className="sr-only"
               />
-
             </label>
 
+            {img && (
+              <button
+                type="button"
+                onClick={removeImage}
+                aria-label="Remove image"
+                className="absolute top-2 right-2 p-2 text-white bg-black/70 rounded-full hover:bg-black"
+              >
+                <MdClose />
+              </button>
+            )}
+          </div>
+
+          {/* IMAGE CAPTION */}
+          <div className="flex flex-col gap-y-2 mb-6">
+            <label htmlFor="caption" className={labelClass}>Image Caption (optional)</label>
+            <input
+              id="caption"
+              type="text"
+              value={imageCaption}
+              onChange={(e) => setImageCaption(e.target.value)}
+              placeholder="ছবির নিচে যা লিখতে চান"
+              className={field}
+            />
+          </div>
+
+          {/* IMAGE SOURCE */}
+          <div className="flex flex-col gap-y-2 mb-6">
+            <label htmlFor="source" className={labelClass}>Image Source (optional)</label>
+            <input
+              id="source"
+              type="text"
+              value={imageSource}
+              onChange={(e) => setImageSource(e.target.value)}
+              placeholder="যেমন: সংগৃহীত"
+              className={field}
+            />
           </div>
 
           {/* DESCRIPTION */}
           <div className="mb-6">
-
             <div className="flex items-center gap-x-2 mb-2">
-
-              <h2>Description</h2>
-
-              <span
+              <h2 className={labelClass}>Description</h2>
+              <button
+                type="button"
                 onClick={() => setShow(true)}
+                aria-label="Open gallery"
                 className="text-2xl cursor-pointer"
               >
                 <MdCloudUpload />
-              </span>
-
+              </button>
             </div>
 
             <JoditEditor
-              ref={editor}
               value={description}
-              onBlur={(newContent) =>
-                setDescription(newContent)
-              }
+              config={editorConfig}
+              onBlur={(newContent) => setDescription(newContent)}
             />
-
           </div>
 
           {/* SUBMIT */}
           <button
-            disabled={loader}
             type="submit"
-            className="px-4 py-2 bg-black text-white rounded"
+            disabled={loader}
+            className="px-6 py-2.5 bg-black text-white rounded hover:bg-gray-800 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loader ? "Loading..." : "Add News"}
           </button>
-
         </form>
-
       </div>
 
       {/* MULTI IMAGE INPUT */}
       <input
         type="file"
         multiple
+        accept="image/*"
         id="images"
         onChange={imageHandler}
+        disabled={imagesLoader}
         className="hidden"
       />
 
       {/* GALLERY */}
-      {show && (
-        <Gallery
-          setShow={setShow}
-          images={images}
-        />
-      )}
-
+      {show && <Gallery setShow={setShow} images={images} />}
     </div>
   );
 };
