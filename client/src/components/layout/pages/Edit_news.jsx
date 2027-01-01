@@ -20,7 +20,7 @@ const categories = [
   ["economy", "অর্থনীতি"],
   ["entertainment", "বিনোদন"],
   ["lifestyle", "লাইফস্টাইল"],
-  ["pressclub", "প্রেসক্লাব"],
+  ["organization", "সংগঠন"],
   ["world", "বিশ্ব"],
   ["development", "উন্নয়ন"],
   ["culture", "শিল্প সংস্কৃতি"],
