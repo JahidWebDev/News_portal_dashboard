@@ -24,6 +24,7 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // API Routes
 app.use("/api", authRoutes);
+app.use("/api/news", require("./newsCache"));
 app.use("/api/news", newsRoutes);
 app.use("/api/ads", adRoutes);
 app.use("/api/visitors", visitorRoutes);

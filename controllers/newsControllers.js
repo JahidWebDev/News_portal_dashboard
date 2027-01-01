@@ -517,7 +517,8 @@ class newsController {
         })
         .sort({
           createdAt: -1,
-        });
+        }).lean();
+      news.forEach(slim);
 
       return res.status(200).json({
         success: true,
@@ -556,7 +557,8 @@ class newsController {
         })
         .sort({
           createdAt: -1,
-        });
+        }).lean();
+      news.forEach(slim);
 
       return res.status(200).json({
         success: true,
@@ -608,3 +610,11 @@ class newsController {
 }
 
 module.exports = new newsController();
+
+function slim(n) {
+  if (n.description) {
+    n.description = n.description
+      .replace(/<\/?(span|font)\b[^>]*>/gi, "")
+      .replace(/\s(style|class|lang)="[^"]*"/gi, "");
+  }
+}
