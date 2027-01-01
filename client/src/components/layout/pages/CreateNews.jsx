@@ -22,7 +22,7 @@ const categories = [
   { value: "economy", label: "বাণিজ্য-অর্থনীতি" },
   { value: "entertainment", label: "বিনোদন" },
   { value: "lifestyle", label: "লাইফস্টাইল" },
-  { value: "pressclub", label: "প্রেসক্লাব" },
+  { value: "organization", label: "সংগঠন" },
   { value: "world", label: "বিশ্ব" },
   { value: "development", label: "উন্নয়ন" },
   { value: "culture", label: "শিল্প সংস্কৃতি" },
